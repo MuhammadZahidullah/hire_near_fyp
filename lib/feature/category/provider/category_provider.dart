@@ -34,13 +34,13 @@ class CategoryProvider extends ChangeNotifier {
       case 'Nearby':
         sorted.sort((a, b) {
           // parse distance string to number
-          // '2.5 KM' → 2.5
-          double aDistance = double.parse(
+          // '2.5 KM' -> 2.5
+          double aDistance = double.tryParse(
             a.distance.replaceAll(RegExp(r'[^0-9.]'), ''),
-          );
-          double bDistance = double.parse(
+          ) ?? 0.0;
+          double bDistance = double.tryParse(
             b.distance.replaceAll(RegExp(r'[^0-9.]'), ''),
-          );
+          ) ?? 0.0;
           return aDistance.compareTo(bDistance);
         });
         return sorted;

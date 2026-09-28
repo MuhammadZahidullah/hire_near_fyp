@@ -195,7 +195,7 @@ class WorkerProvider extends ChangeNotifier {
             workerId: wid,
             name: worker.name,
             role: worker.role,
-            rating: ratingData != null ? double.parse(ratingData.rating.toStringAsFixed(1)) : 0.0,
+            rating: ratingData != null ? (double.tryParse(ratingData.rating.toStringAsFixed(1)) ?? 0.0) : 0.0,
             reviews: ratingData != null ? ratingData.count : 0,
             completedBookings: completedBookings,
             distance: worker.distance,

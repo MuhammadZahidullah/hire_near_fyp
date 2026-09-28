@@ -94,6 +94,20 @@ class UserModel {
 
   // Create from Firebase Map
   factory UserModel.fromMap(Map<String, dynamic> map) {
+    double parseDouble(dynamic value) {
+      if (value == null) return 0.0;
+      if (value is num) return value.toDouble();
+      if (value is String) return double.tryParse(value) ?? 0.0;
+      return 0.0;
+    }
+
+    int? parseInt(dynamic value) {
+      if (value == null) return null;
+      if (value is num) return value.toInt();
+      if (value is String) return int.tryParse(value);
+      return null;
+    }
+
     return UserModel(
       id: map['id'] ?? '',
       name: map['name'] ?? '',
@@ -103,12 +117,12 @@ class UserModel {
       activeRole: map['activeRole'] ?? 'user',
       isWorker: map['isWorker'] ?? false,
       avatarUrl: map['avatarUrl'],
-      bookings: map['bookings'] ?? 0,
-      rating: map['rating']?.toDouble() ?? 0.0,
-      totalSpent: map['totalSpent']?.toDouble() ?? 0,
+      bookings: parseInt(map['bookings']) ?? 0,
+      rating: parseDouble(map['rating']),
+      totalSpent: parseDouble(map['totalSpent']),
       skill: map['skill'],
       experience: map['experience'],
-      price: map['price'],
+      price: parseInt(map['price']),
       description: map['description'],
     );
   }
