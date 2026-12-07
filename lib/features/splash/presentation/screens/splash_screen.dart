@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/auth/presentation/viewmodels/auth_view_model.dart';
-import 'package:hire_near_fyp/features/auth/presentation/screens/login_screen.dart';
+import 'package:hire_near_fyp/features/auth/presentation/screens/role_selection_screen.dart';
 import 'package:hire_near_fyp/features/home/presentation/screens/main_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -33,7 +33,7 @@ class _SplashScreenState extends State<SplashScreen> {
       } else {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => LoginScreen()),
+          MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
         );
       }
     });

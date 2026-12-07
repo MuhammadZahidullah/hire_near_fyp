@@ -36,6 +36,17 @@ class AppColors {
   // Lines
   static const Color border = Color(0xFFE5E7EB);
 
+  // Green auth screens (Choose Your Role, Create Account).
+  // Only those screens use these for now; the rest of the app stays purple.
+  static const Color authGreen = Color(0xFF15803D);
+  static const Color authGreenDark = Color(0xFF0E6B33);
+  static const Color authGreenMint = Color(0xFFE8F5EC);
+  static const Color authGreenBorder = Color(0xFFCDE8D6);
+  static const Color authNavy = Color(0xFF0B1F33);
+  static const Color authFieldBorder = Color(0xFFE3E7EA);
+  static const Color authSurface = Color(0xFFF6F8F7);
+  static const Color authRequired = Color(0xFFDC2626);
+
   // Dark theme
   static const Color darkBackground = Color(0xFF121212);
   static const Color darkSurface = Color(0xFF1E1E1E);

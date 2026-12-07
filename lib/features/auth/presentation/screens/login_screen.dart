@@ -121,7 +121,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       .loadProfile();
 
                                   // ✅ New — role based navigation
-                                  if (context.read<AuthViewModel>().isLoggedIn) {
+                                  if (context
+                                      .read<AuthViewModel>()
+                                      .isLoggedIn) {
                                     final user = context
                                         .read<AuthViewModel>()
                                         .currentUser;
