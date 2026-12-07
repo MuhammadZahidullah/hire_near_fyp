@@ -1,6 +1,6 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/core/widgets/app_snack_bar.dart';
-import 'package:hire_near_fyp/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:hire_near_fyp/features/booking/domain/entities/confirm_booking_entity.dart';
 import 'package:hire_near_fyp/features/booking/presentation/widgets/confirm/booking_details_section.dart';
 //import 'package:hire_near_fyp/feature/booking_confirm/widgets/booking_details_section.dart';
@@ -29,7 +29,7 @@ class _ConfirmBookingScreenState extends State<ConfirmBookingScreen> {
   Widget build(BuildContext context) {
     // final currentUser = context.read<AuthViewModel>().currentUser;
     return Scaffold(
-      backgroundColor: Color(0xFFF4F6FB),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -170,7 +170,7 @@ class _ConfirmBookingScreenState extends State<ConfirmBookingScreen> {
                       width: double.infinity,
                       padding: EdgeInsets.symmetric(vertical: 16),
                       decoration: BoxDecoration(
-                        color: Color(0xFF16A34A),
+                        color: AppColors.success,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Row(
@@ -203,7 +203,7 @@ class _ConfirmBookingScreenState extends State<ConfirmBookingScreen> {
                     child: Text(
                       'Cancel',
                       style: TextStyle(
-                        color: Color(0xFF16A34A),
+                        color: AppColors.success,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),

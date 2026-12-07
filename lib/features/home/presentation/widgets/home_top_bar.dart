@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/notifications/presentation/viewmodels/notification_view_model.dart';
 import 'package:provider/provider.dart';
@@ -33,7 +34,7 @@ class HomeTopBar extends StatelessWidget {
                 SizedBox(height: 8),
                 Row(
                   children: [
-                    Icon(Icons.location_on, size: 13, color: Color(0xFF6C3CE1)),
+                    Icon(Icons.location_on, size: 13, color: AppColors.primary),
                     SizedBox(width: 5),
                     Text(
                       location,

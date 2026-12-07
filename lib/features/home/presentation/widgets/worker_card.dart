@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/home/domain/entities/popular_worker_entity.dart';
 
@@ -45,7 +46,7 @@ class WorkerCard extends StatelessWidget {
                 SizedBox(height: 4),
                 Text(
                   worker.role,
-                  style: TextStyle(color: Color(0xFF6C3CE1), fontSize: 13),
+                  style: TextStyle(color: AppColors.primary, fontSize: 13),
                 ),
                 Row(
                   children: [
@@ -85,10 +86,10 @@ class WorkerCard extends StatelessWidget {
               OutlinedButton(
                 onPressed: onTap,
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: Color(0xFF6C3CE1)),
+                  side: BorderSide(color: AppColors.primary),
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 ),
-                child: Text('View', style: TextStyle(color: Color(0xFF6C3CE1))),
+                child: Text('View', style: TextStyle(color: AppColors.primary)),
               ),
             ],
           ),

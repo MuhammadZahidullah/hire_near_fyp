@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:hire_near_fyp/features/auth/presentation/screens/login_screen.dart';
@@ -41,7 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Color(0xFFF4F6FB),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -54,7 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF111827),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -114,7 +115,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       value: isDarkMode,
                       onChanged: (val) => setState(() => isDarkMode = val),
 
-                      activeColor: Color(0xFF5B3FE4),
+                      activeColor: AppColors.primaryDeep,
                     ),
                   ),
                   MenuItemTile(

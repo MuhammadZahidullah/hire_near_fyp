@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class DashboardHeader extends StatelessWidget {
@@ -11,7 +12,7 @@ class DashboardHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF5B3FE4),
+        color: AppColors.primaryDeep,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(

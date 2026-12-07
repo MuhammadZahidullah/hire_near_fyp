@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class BookingTabBar extends StatelessWidget {
@@ -32,7 +33,7 @@ class BookingTabBar extends StatelessWidget {
             label: 'Pending',
             icon: Icons.hourglass_empty,
             count: pendingCount,
-            activeColor: Color(0xFF6C3CE1),
+            activeColor: AppColors.primary,
           ),
           _buildTab(
             index: 1,

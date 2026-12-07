@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class BottomNavBar extends StatelessWidget {
@@ -22,7 +23,7 @@ class BottomNavBar extends StatelessWidget {
       //currentIndex=currentIndex;
       onTap: onTap,
       currentIndex: currentIndex,
-      selectedItemColor: Color(0xFF6C3CE1),
+      selectedItemColor: AppColors.primary,
       unselectedItemColor: Colors.grey,
       backgroundColor: Colors.white,
       type: BottomNavigationBarType.fixed,

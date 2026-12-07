@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/booking/domain/entities/booking_entity.dart';
 
@@ -87,7 +88,7 @@ class BookingCard extends StatelessWidget {
                   SizedBox(height: 4),
                   Text(
                     booking.role,
-                    style: TextStyle(color: Color(0xFF6C3CE1), fontSize: 12),
+                    style: TextStyle(color: AppColors.primary, fontSize: 12),
                   ),
                   SizedBox(height: 4),
                   Row(
@@ -157,7 +158,7 @@ class BookingCard extends StatelessWidget {
                 Text(
                   'PKR ${booking.price}',
                   style: TextStyle(
-                    color: Color(0xFF6C3CE1),
+                    color: AppColors.primary,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),

@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class WorkerBanner extends StatelessWidget {
@@ -43,7 +44,7 @@ class WorkerBanner extends StatelessWidget {
           ElevatedButton(
             onPressed: onTap,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFF5B3FE4), // purple
+              backgroundColor: AppColors.primaryDeep, // purple
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),

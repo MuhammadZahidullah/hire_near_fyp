@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class PriceRow extends StatelessWidget {
@@ -40,7 +41,7 @@ class PriceRow extends StatelessWidget {
                   fontSize: isTotal ? 16 : 14,
                   fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
                   color: isTotal
-                      ? Color(0xFF16A34A) // green for total
+                      ? AppColors.success // green for total
                       : Colors.black87,
                 ),
               ),

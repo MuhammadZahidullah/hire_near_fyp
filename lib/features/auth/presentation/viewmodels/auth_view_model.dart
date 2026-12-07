@@ -1,12 +1,32 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:hire_near_fyp/core/error/failures.dart';
 import 'package:hire_near_fyp/features/auth/domain/entities/user_entity.dart';
+import 'package:hire_near_fyp/features/auth/domain/usecases/become_worker.dart';
+import 'package:hire_near_fyp/features/auth/domain/usecases/get_current_user.dart';
+import 'package:hire_near_fyp/features/auth/domain/usecases/login_user.dart';
+import 'package:hire_near_fyp/features/auth/domain/usecases/logout_user.dart';
+import 'package:hire_near_fyp/features/auth/domain/usecases/register_user.dart';
 
+/// Holds login state for the auth screens. Talks only to use cases,
+/// never to Firebase directly.
 class AuthViewModel extends ChangeNotifier {
-  // Firebase instances
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final LoginUser _loginUser;
+  final RegisterUser _registerUser;
+  final LogoutUser _logoutUser;
+  final GetCurrentUser _getCurrentUser;
+  final BecomeWorker _becomeWorker;
+
+  AuthViewModel({
+    required LoginUser loginUser,
+    required RegisterUser registerUser,
+    required LogoutUser logoutUser,
+    required GetCurrentUser getCurrentUser,
+    required BecomeWorker becomeWorker,
+  }) : _loginUser = loginUser,
+       _registerUser = registerUser,
+       _logoutUser = logoutUser,
+       _getCurrentUser = getCurrentUser,
+       _becomeWorker = becomeWorker;
 
   // State
   UserEntity? _currentUser;
@@ -19,7 +39,6 @@ class AuthViewModel extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   UserEntity? get currentUser => _currentUser;
 
-  // Register with Firebase
   Future<void> register(
     String name,
     String email,
@@ -32,110 +51,50 @@ class AuthViewModel extends ChangeNotifier {
       _errorMessage = null;
       notifyListeners();
 
-      // Step 1 — Create Firebase Auth user
-      UserCredential credential = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      // Step 2 — Create UserEntity
-      UserEntity newUser = UserEntity(
-        id: credential.user!.uid,
+      _currentUser = await _registerUser(
         name: name,
         email: email,
+        password: password,
         phone: phone,
-        location: 'Not set',
-        activeRole: role,
-        isWorker: role == 'worker',
-        bookings: 0,
-        rating: 0.0,
-        totalSpent: 0,
+        role: role,
       );
-
-      // Step 3 — Save to Firestore
-      await _firestore
-          .collection('users')
-          .doc(credential.user!.uid)
-          .set(newUser.toMap());
-
-      // Step 4 — Set current user
-      _currentUser = newUser;
       _isLoading = false;
       notifyListeners();
-    } on FirebaseAuthException catch (e) {
+    } on AuthFailure catch (e) {
       _isLoading = false;
-      _errorMessage = _getErrorMessage(e.code);
+      _errorMessage = e.message;
       notifyListeners();
     }
   }
 
-  // Login with Firebase
   Future<void> login(String email, String password) async {
     try {
       _isLoading = true;
       _errorMessage = null;
       notifyListeners();
 
-      // Step 1 — Firebase login
-      UserCredential credential = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      // Step 2 — Fetch user from Firestore
-      DocumentSnapshot doc = await _firestore
-          .collection('users')
-          .doc(credential.user!.uid)
-          .get();
-
-      // Step 3 — Set current user
-      _currentUser = UserEntity.fromMap(doc.data() as Map<String, dynamic>);
-      debugPrint("LOGIN USER: ${_currentUser!.name}");
-      debugPrint("LOGIN EMAIL: ${_currentUser!.email}");
-      debugPrint("LOGIN UID: ${_currentUser!.id}");
+      _currentUser = await _loginUser(email, password);
       _isLoading = false;
       notifyListeners();
-    } on FirebaseAuthException catch (e) {
+    } on AuthFailure catch (e) {
       _isLoading = false;
-      _errorMessage = _getErrorMessage(e.code);
+      _errorMessage = e.message;
       notifyListeners();
     }
   }
 
-  // Logout
   Future<void> logout() async {
-    await _auth.signOut();
+    await _logoutUser();
     _currentUser = null;
     notifyListeners();
   }
 
-  //   Future<void> becomeWorker(UserEntity updatedUser) async {
-  //   try {
-  //     await _firestore
-  //         .collection('users')
-  //         .doc(updatedUser.id)
-  //         .update(updatedUser.toMap());
-
-  //     _currentUser = updatedUser;
-  //     notifyListeners();
-  //   } catch (e) {
-  //     debugPrint("Become Worker Error: $e");
-  //   }
-  // }
-
-  // Check auth state on app start
+  /// Restores the signed-in user on app start.
   Future<void> checkAuthState() async {
-    final firebaseUser = _auth.currentUser;
-    if (firebaseUser != null) {
-      DocumentSnapshot doc = await _firestore
-          .collection('users')
-          .doc(firebaseUser.uid)
-          .get();
-
-      if (doc.exists) {
-        _currentUser = UserEntity.fromMap(doc.data() as Map<String, dynamic>);
-        notifyListeners();
-      }
+    final user = await _getCurrentUser();
+    if (user != null) {
+      _currentUser = user;
+      notifyListeners();
     }
   }
 
@@ -146,18 +105,13 @@ class AuthViewModel extends ChangeNotifier {
     required String description,
   }) async {
     try {
-      final user = _auth.currentUser;
-
-      if (user == null) return;
-
-      await _firestore.collection('users').doc(user.uid).update({
-        'isWorker': true,
-        'activeRole': 'worker',
-        'skill': skill,
-        'experience': experience,
-        'price': price,
-        'description': description,
-      });
+      final updated = await _becomeWorker(
+        skill: skill,
+        experience: experience,
+        price: price,
+        description: description,
+      );
+      if (!updated) return;
 
       _currentUser = _currentUser?.copyWith(
         isWorker: true,
@@ -171,24 +125,6 @@ class AuthViewModel extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint("Become Worker Error: $e");
-    }
-  }
-
-  // Firebase error messages
-  String _getErrorMessage(String code) {
-    switch (code) {
-      case 'user-not-found':
-        return 'No user found with this email';
-      case 'wrong-password':
-        return 'Wrong password';
-      case 'email-already-in-use':
-        return 'Email already registered';
-      case 'weak-password':
-        return 'Password is too weak';
-      case 'invalid-email':
-        return 'Invalid email address';
-      default:
-        return 'Something went wrong';
     }
   }
 }

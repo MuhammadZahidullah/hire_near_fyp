@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/core/widgets/rounded_button.dart';
 import 'package:hire_near_fyp/features/auth/presentation/viewmodels/auth_view_model.dart';
@@ -194,7 +195,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   padding: EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     color: _selectedRole == 'user'
-                                        ? Color(0xFF6C3CE1)
+                                        ? AppColors.primary
                                         : Colors.white.withValues(alpha: 0.3),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: Colors.white54),
@@ -231,7 +232,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   padding: EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     color: _selectedRole == 'worker'
-                                        ? Color(0xFF6C3CE1)
+                                        ? AppColors.primary
                                         : Colors.white.withValues(alpha: 0.3),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: Colors.white54),
@@ -330,7 +331,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       padding: EdgeInsets.all(8),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: Color(0xFF6C3CE1),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),

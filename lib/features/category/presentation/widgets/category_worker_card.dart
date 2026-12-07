@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/booking/domain/entities/confirm_booking_entity.dart';
 import 'package:hire_near_fyp/features/booking/presentation/screens/confirm_booking_screen.dart';
@@ -84,7 +85,7 @@ class CategoryWorkerCard extends StatelessWidget {
                       worker.role,
                       style: const TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF6C63FF),
+                        color: AppColors.accent,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -160,7 +161,7 @@ class CategoryWorkerCard extends StatelessWidget {
                     horizontal: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3EEFF),
+                    color: AppColors.primarySurfaceLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -170,7 +171,7 @@ class CategoryWorkerCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF6C63FF),
+                          color: AppColors.accent,
                         ),
                       ),
 
@@ -194,7 +195,7 @@ class CategoryWorkerCard extends StatelessWidget {
                   height: 52,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6C63FF),
+                      backgroundColor: AppColors.accent,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(

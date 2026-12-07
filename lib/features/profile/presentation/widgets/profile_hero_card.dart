@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/auth/domain/entities/user_entity.dart';
 import 'package:hire_near_fyp/features/profile/presentation/widgets/stat_badge.dart';
@@ -19,8 +20,8 @@ class ProfileHeroCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         gradient: LinearGradient(
           colors: [
-            Color(0xFF5B3FE4), // dark purple (left)
-            Color(0xFF7C5CF6), // light purple (right)
+            AppColors.primaryDeep, // dark purple (left)
+            AppColors.primaryGradientEnd, // light purple (right)
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

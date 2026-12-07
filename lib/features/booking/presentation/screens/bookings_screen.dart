@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/core/widgets/app_snack_bar.dart';
 import 'package:hire_near_fyp/features/booking/domain/entities/booking_entity.dart';
@@ -80,7 +81,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
     final bookingProvider = context.watch<BookingViewModel>();
     final currentList = _getCurrentList(bookingProvider);
     return Scaffold(
-      backgroundColor: Color(0xFFF4F6FB),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +100,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       Text(
@@ -122,7 +123,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                         child: Container(
                           padding: EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Color(0xFF6C3CE1),
+                            color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),
                           child: Text(

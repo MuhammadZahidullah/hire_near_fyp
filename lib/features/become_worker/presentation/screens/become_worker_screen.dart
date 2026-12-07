@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:hire_near_fyp/features/become_worker/presentation/widgets/custom_text_field.dart';
@@ -59,7 +60,7 @@ class _BecomeWorkerScreenState extends State<BecomeWorkerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF4F6FB),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(16),

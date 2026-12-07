@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/review/domain/entities/review_entity.dart';
 //import your ReviewEntity path;
@@ -32,7 +33,7 @@ class ReviewCard extends StatelessWidget {
               // Avatar
               CircleAvatar(
                 radius: 20,
-                backgroundColor: Color(0xFF6C3CE1),
+                backgroundColor: AppColors.primary,
                 child: Text(
                   review.userName[0].toUpperCase(),
                   style: TextStyle(

@@ -1,15 +1,14 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/auth/domain/entities/user_entity.dart';
+import 'package:hire_near_fyp/features/auth/domain/usecases/get_current_user.dart';
 
 class ProfileViewModel extends ChangeNotifier {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final GetCurrentUser _getCurrentUser;
+
+  ProfileViewModel({required GetCurrentUser getCurrentUser})
+    : _getCurrentUser = getCurrentUser;
 
   UserEntity? _user;
-  // State — dummy user for now
-  //UserEntity? _user;
 
   // Getters
   UserEntity? get user => _user;
@@ -24,17 +23,10 @@ class ProfileViewModel extends ChangeNotifier {
 
   Future<void> loadProfile() async {
     try {
-      final firebaseUser = _auth.currentUser;
+      final user = await _getCurrentUser();
 
-      if (firebaseUser == null) return;
-
-      final doc = await _firestore
-          .collection('users')
-          .doc(firebaseUser.uid)
-          .get();
-
-      if (doc.exists) {
-        _user = UserEntity.fromMap(doc.data()!);
+      if (user != null) {
+        _user = user;
         debugPrint("PROFILE USER: ${_user!.name}");
         debugPrint("PROFILE EMAIL: ${_user!.email}");
         debugPrint("PROFILE UID: ${_user!.id}");

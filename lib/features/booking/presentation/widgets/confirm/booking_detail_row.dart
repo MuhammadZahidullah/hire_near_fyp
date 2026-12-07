@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class BookingDetailRow extends StatelessWidget {
@@ -26,12 +27,12 @@ class BookingDetailRow extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Color(0xFFDCFCE7), // light green
+                  color: AppColors.successSurface, // light green
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   icon,
-                  color: Color(0xFF16A34A), // green
+                  color: AppColors.success, // green
                   size: 18,
                 ),
               ),

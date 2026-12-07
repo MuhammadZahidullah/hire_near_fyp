@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class DashboardSectionTitle extends StatelessWidget {
@@ -16,7 +17,7 @@ class DashboardSectionTitle extends StatelessWidget {
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF111827),
+            color: AppColors.textPrimary,
           ),
         ),
 

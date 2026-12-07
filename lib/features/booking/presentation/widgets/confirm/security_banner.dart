@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class SecurityBanner extends StatelessWidget {
@@ -8,7 +9,7 @@ class SecurityBanner extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Color(0xFFDCFCE7),
+        color: AppColors.successSurface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -17,7 +18,7 @@ class SecurityBanner extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Color(0xFF16A34A),
+              color: AppColors.success,
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.verified_user, color: Colors.white, size: 22),

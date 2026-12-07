@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class IntroCard extends StatelessWidget {
@@ -15,7 +16,7 @@ class IntroCard extends StatelessWidget {
       padding: EdgeInsets.all(16),
       margin: EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Color(0xFFEDE7F6),
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -27,7 +28,7 @@ class IntroCard extends StatelessWidget {
                 Text(
                   'Why become a worker?',
                   style: TextStyle(
-                    color: Color(0xFF6C3CE1),
+                    color: AppColors.primary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -40,7 +41,7 @@ class IntroCard extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.check_circle,
-                          color: Color(0xFF6C3CE1),
+                          color: AppColors.primary,
                           size: 16,
                         ),
                         SizedBox(width: 8),
@@ -55,7 +56,7 @@ class IntroCard extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.engineering, size: 80, color: Color(0xFF6C3CE1)),
+          Icon(Icons.engineering, size: 80, color: AppColors.primary),
         ],
       ),
     );

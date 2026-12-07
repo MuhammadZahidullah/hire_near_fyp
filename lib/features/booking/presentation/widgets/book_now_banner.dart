@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class BookNowBanner extends StatelessWidget {
@@ -11,7 +12,7 @@ class BookNowBanner extends StatelessWidget {
       margin: EdgeInsets.all(16),
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Color(0xFFEDE7F6),
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -20,7 +21,7 @@ class BookNowBanner extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Color(0xFF6C3CE1),
+              color: AppColors.primary,
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.calendar_month, color: Colors.white, size: 22),
@@ -56,7 +57,7 @@ class BookNowBanner extends StatelessWidget {
           ElevatedButton(
             onPressed: onTap,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFF6C3CE1),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               shape: RoundedRectangleBorder(

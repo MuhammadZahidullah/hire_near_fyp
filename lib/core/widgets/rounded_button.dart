@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class RoundedButton extends StatelessWidget {
@@ -18,7 +19,7 @@ class RoundedButton extends StatelessWidget {
 
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            color: Color(0xFF6C63FF), // 👈 modern purple,
+            color: AppColors.accent, // 👈 modern purple,
           ),
           height: 59,
           padding: EdgeInsets.symmetric(horizontal: 24),

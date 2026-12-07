@@ -1,54 +1,40 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
+import 'package:hire_near_fyp/core/constants/booking_status.dart';
 import 'package:hire_near_fyp/features/booking/domain/entities/booking_entity.dart';
+import 'package:hire_near_fyp/features/booking/domain/usecases/add_booking.dart';
+import 'package:hire_near_fyp/features/booking/domain/usecases/get_my_bookings.dart';
+import 'package:hire_near_fyp/features/booking/domain/usecases/update_booking_status.dart';
 
+/// The customer's bookings (My Bookings tab and Confirm Booking).
 class BookingViewModel extends ChangeNotifier {
-  // final List<BookingEntity> _bookings = BookingData.bookings;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final AddBooking _addBooking;
+  final GetMyBookings _getMyBookings;
+  final UpdateBookingStatus _updateBookingStatus;
+
+  BookingViewModel({
+    required AddBooking addBooking,
+    required GetMyBookings getMyBookings,
+    required UpdateBookingStatus updateBookingStatus,
+  }) : _addBooking = addBooking,
+       _getMyBookings = getMyBookings,
+       _updateBookingStatus = updateBookingStatus;
+
   final List<BookingEntity> _bookings = [];
+
   List<BookingEntity> get pendingBookings =>
-      _bookings.where((b) => b.status == 'pending').toList();
+      _bookings.where((b) => b.status == BookingStatus.pending).toList();
   List<BookingEntity> get completeBookings =>
-      _bookings.where((b) => b.status == 'completed').toList();
+      _bookings.where((b) => b.status == BookingStatus.completed).toList();
   List<BookingEntity> get cancelBooking =>
-      _bookings.where((b) => b.status == 'cancelled').toList();
+      _bookings.where((b) => b.status == BookingStatus.cancelled).toList();
 
   Future<void> addBooking(BookingEntity booking) async {
-    debugPrint("START ADD BOOKING");
     try {
-      final user = _auth.currentUser;
+      final saved = await _addBooking(booking);
+      if (saved == null) return;
 
-      if (user == null) return;
-      debugPrint("BEFORE FIRESTORE");
-
-      final docRef = await _firestore.collection('bookings').add({
-        'id': booking.id,
-        'userId': user.uid,
-        'workerId': booking.workerId,
-        'workerSkill': booking.workerSkill,
-        'workerName': booking.workerName,
-        'role': booking.role,
-        'location': booking.location,
-        'date': booking.date,
-        'time': booking.time,
-        'price': booking.price,
-        'status': booking.status,
-        'imageUrl': booking.imageUrl,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-      debugPrint("AFTER FIRESTORE");
-      debugPrint("ADDING LOCAL");
-      debugPrint("LINE A");
-      _bookings.add(booking.copyWith(firestoreId: docRef.id));
-
-      debugPrint("LINE C");
-
+      _bookings.add(saved);
       notifyListeners();
-      debugPrint("LINE C");
-      debugPrint("DONE");
     } catch (e, stackTrace) {
       debugPrint('==========================');
       debugPrint('BOOKING ERROR: $e');
@@ -60,36 +46,12 @@ class BookingViewModel extends ChangeNotifier {
 
   Future<void> loadBookings() async {
     try {
-      final user = _auth.currentUser;
+      final bookings = await _getMyBookings();
+      if (bookings == null) return;
 
-      if (user == null) return;
-
-      final snapshot = await _firestore
-          .collection('bookings')
-          .where('userId', isEqualTo: user.uid)
-          .get();
-
-      _bookings.clear();
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data();
-
-        _bookings.add(
-          BookingEntity(
-            id: data['id'] ?? 0,
-            firestoreId: doc.id,
-            workerName: data['workerName'],
-            role: data['role'],
-            location: data['location'],
-            date: data['date'],
-            time: data['time'],
-            price: data['price'],
-            status: data['status'],
-            imageUrl: data['imageUrl'],
-          ),
-        );
-      }
-
+      _bookings
+        ..clear()
+        ..addAll(bookings);
       notifyListeners();
     } catch (e) {
       debugPrint("Load Booking Error: $e");
@@ -99,15 +61,13 @@ class BookingViewModel extends ChangeNotifier {
   Future<void> cancelBookings(int id) async {
     try {
       final index = _bookings.indexWhere((booking) => booking.id == id);
-
       if (index == -1) return;
 
       final booking = _bookings[index];
-
-      // Update Firestore using document ID
       if (booking.firestoreId != null) {
-        await _firestore.collection('bookings').doc(booking.firestoreId).update(
-          {'status': 'cancelled'},
+        await _updateBookingStatus(
+          booking.firestoreId!,
+          BookingStatus.cancelled,
         );
       }
 

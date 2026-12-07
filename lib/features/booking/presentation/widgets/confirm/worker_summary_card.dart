@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/booking/domain/entities/confirm_booking_entity.dart';
 
@@ -94,12 +95,12 @@ class WorkerSummaryCard extends StatelessWidget {
                 if (booking.isVerified)
                   Row(
                     children: [
-                      Icon(Icons.verified, color: Color(0xFF16A34A), size: 16),
+                      Icon(Icons.verified, color: AppColors.success, size: 16),
                       SizedBox(width: 4),
                       Text(
                         'Verified',
                         style: TextStyle(
-                          color: Color(0xFF16A34A),
+                          color: AppColors.success,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
@@ -113,7 +114,7 @@ class WorkerSummaryCard extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Color(0xFFDCFCE7),
+                    color: AppColors.successSurface,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
@@ -122,7 +123,7 @@ class WorkerSummaryCard extends StatelessWidget {
                       Text(
                         'Rs. ${booking.serviceCharge}',
                         style: TextStyle(
-                          color: Color(0xFF16A34A),
+                          color: AppColors.success,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),

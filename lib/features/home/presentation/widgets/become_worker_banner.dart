@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class BecomeWorkerBanner extends StatelessWidget {
@@ -13,7 +14,7 @@ class BecomeWorkerBanner extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: Color(0xFF6C3CE1),
+        color: AppColors.primary,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -49,7 +50,7 @@ class BecomeWorkerBanner extends StatelessWidget {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
-                    foregroundColor: Color(0xFF6C3CE1),
+                    foregroundColor: AppColors.primary,
                   ),
                   child: Text('Join Now'),
                 ),

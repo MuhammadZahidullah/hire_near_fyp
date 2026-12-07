@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/core/widgets/app_search_bar.dart';
 import 'package:hire_near_fyp/features/category/presentation/viewmodels/category_view_model.dart';
@@ -60,7 +61,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           });
         },
       ),
-      backgroundColor: Color(0xFFF5F5F5),
+      backgroundColor: AppColors.scaffold,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(

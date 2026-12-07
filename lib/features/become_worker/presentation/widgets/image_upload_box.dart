@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class ImageUploadBox extends StatelessWidget {
@@ -16,7 +17,7 @@ class ImageUploadBox extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Color(0xFF6C3CE1), width: 1.5),
+          border: Border.all(color: AppColors.primary, width: 1.5),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -25,13 +26,13 @@ class ImageUploadBox extends StatelessWidget {
             Icon(
               Icons.cloud_upload_outlined,
               size: 40,
-              color: Color(0xFF6C3CE1),
+              color: AppColors.primary,
             ),
             SizedBox(height: 8),
             Text(
               'Tap to upload image',
               style: TextStyle(
-                color: Color(0xFF6C3CE1),
+                color: AppColors.primary,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),

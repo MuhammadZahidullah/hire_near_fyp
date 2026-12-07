@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class FilterChipsRow extends StatefulWidget {
@@ -42,12 +43,12 @@ class _FilterChipsRowState extends State<FilterChipsRow> {
 
                   decoration: BoxDecoration(
                     color: _selectedIndex == index
-                        ? Color(0xFF6C3CE1) // ← active purple
+                        ? AppColors.primary // ← active purple
                         : Colors.white, // ← inactive white
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: _selectedIndex == index
-                          ? Color(0xFF6C3CE1)
+                          ? AppColors.primary
                           : Colors.grey.shade300,
                     ),
                   ),

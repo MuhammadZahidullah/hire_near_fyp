@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/core/widgets/app_snack_bar.dart';
 import 'package:hire_near_fyp/features/review/domain/entities/review_entity.dart';
@@ -94,7 +95,7 @@ class _AddReviewSheetState extends State<AddReviewSheet> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Color(0xFF6C3CE1)),
+                borderSide: BorderSide(color: AppColors.primary),
               ),
             ),
           ),
@@ -138,7 +139,7 @@ class _AddReviewSheetState extends State<AddReviewSheet> {
               width: double.infinity,
               padding: EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
-                color: Color(0xFF6C3CE1),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(

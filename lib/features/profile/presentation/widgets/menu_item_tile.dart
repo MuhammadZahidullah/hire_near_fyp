@@ -1,5 +1,6 @@
 
 
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class MenuItemTile extends StatelessWidget {
@@ -20,14 +21,14 @@ class MenuItemTile extends StatelessWidget {
   onTap: onTap,
   leading: Icon(
     icon,
-    color: isDanger ? Colors.red : Color(0xFF5B3FE4),  // red or purple
+    color: isDanger ? Colors.red : AppColors.primaryDeep,  // red or purple
   ),
   title: Text(
     label,
     style: TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w500,
-      color: isDanger ? Colors.red : Color(0xFF111827), // red or dark
+      color: isDanger ? Colors.red : AppColors.textPrimary, // red or dark
     ),
   ),
   trailing: trailing ?? Icon(

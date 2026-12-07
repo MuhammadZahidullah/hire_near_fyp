@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class PostJobBanner extends StatelessWidget {
@@ -17,7 +18,7 @@ class PostJobBanner extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: 17, vertical: 8),
       padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Color(0xFFEDE7F6),
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(17),
       ),
       child: Row(
@@ -31,7 +32,7 @@ class PostJobBanner extends StatelessWidget {
                 Text(subtitle),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF6C3CE1),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                   ),
                   onPressed: onTap,
@@ -44,7 +45,7 @@ class PostJobBanner extends StatelessWidget {
             // ← add this
             Icons.home_repair_service,
             size: 80,
-            color: Color(0xFF6C3CE1),
+            color: AppColors.primary,
           ),
         ],
       ),

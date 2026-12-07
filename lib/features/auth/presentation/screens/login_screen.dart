@@ -1,3 +1,4 @@
+import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/core/widgets/rounded_button.dart';
 import 'package:hire_near_fyp/features/auth/presentation/viewmodels/auth_view_model.dart';
@@ -182,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: EdgeInsets.all(8),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: Color(0xFF6C3CE1),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
