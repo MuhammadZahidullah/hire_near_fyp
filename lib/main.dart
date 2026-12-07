@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/core/theme/app_theme.dart';
-import 'package:hire_near_fyp/feature/auth/providers/auth_provider.dart';
-import 'package:hire_near_fyp/feature/bookings/providers/booking_provider.dart';
-import 'package:hire_near_fyp/feature/category/provider/category_provider.dart';
-import 'package:hire_near_fyp/feature/favorites/providers/favorites_provider.dart';
-import 'package:hire_near_fyp/feature/notifications/providers/notification_provider.dart';
-import 'package:hire_near_fyp/feature/review/providers/review_provider.dart';
-import 'package:hire_near_fyp/feature/search/providers/search_provider.dart';
-import 'package:hire_near_fyp/feature/splash/screens/splash_screen.dart';
-import 'package:hire_near_fyp/feature/worker/providers/worker_dashboard_provider.dart';
-import 'package:hire_near_fyp/features/home/widgets/profile/providers/profile_providers.dart';
+import 'package:hire_near_fyp/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:hire_near_fyp/features/booking/presentation/viewmodels/booking_view_model.dart';
+import 'package:hire_near_fyp/features/category/presentation/viewmodels/category_view_model.dart';
+import 'package:hire_near_fyp/features/favorites/presentation/viewmodels/favorites_view_model.dart';
+import 'package:hire_near_fyp/features/notifications/presentation/viewmodels/notification_view_model.dart';
+import 'package:hire_near_fyp/features/review/presentation/viewmodels/review_view_model.dart';
+import 'package:hire_near_fyp/features/search/presentation/viewmodels/search_view_model.dart';
+import 'package:hire_near_fyp/features/splash/presentation/screens/splash_screen.dart';
+import 'package:hire_near_fyp/features/worker/presentation/viewmodels/worker_dashboard_view_model.dart';
+import 'package:hire_near_fyp/features/profile/presentation/viewmodels/profile_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -26,16 +26,16 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => ProfileProvider()),
-        ChangeNotifierProvider(create: (context) => BookingProvider()),
-        ChangeNotifierProvider(create: (context) => SearchProvider()),
-        ChangeNotifierProvider(create: (_) => CategoryProvider()),
-        ChangeNotifierProvider(create: (_) => WorkerDashboardProvider()),
+        ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider(create: (_) => ProfileViewModel()),
+        ChangeNotifierProvider(create: (context) => BookingViewModel()),
+        ChangeNotifierProvider(create: (context) => SearchViewModel()),
+        ChangeNotifierProvider(create: (_) => CategoryViewModel()),
+        ChangeNotifierProvider(create: (_) => WorkerDashboardViewModel()),
 
-        ChangeNotifierProvider(create: (_) => NotificationProvider()),
-        ChangeNotifierProvider(create: (_) => ReviewProvider()),
-        ChangeNotifierProvider(create: (_) => FavoritesProvider()),
+        ChangeNotifierProvider(create: (_) => NotificationViewModel()),
+        ChangeNotifierProvider(create: (_) => ReviewViewModel()),
+        ChangeNotifierProvider(create: (_) => FavoritesViewModel()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
