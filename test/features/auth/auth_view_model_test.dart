@@ -7,6 +7,7 @@ import 'package:hire_near_fyp/features/auth/domain/usecases/get_current_user.dar
 import 'package:hire_near_fyp/features/auth/domain/usecases/login_user.dart';
 import 'package:hire_near_fyp/features/auth/domain/usecases/logout_user.dart';
 import 'package:hire_near_fyp/features/auth/domain/usecases/register_user.dart';
+import 'package:hire_near_fyp/features/auth/domain/usecases/send_password_reset.dart';
 import 'package:hire_near_fyp/features/auth/presentation/viewmodels/auth_view_model.dart';
 
 const _user = UserEntity(
@@ -47,6 +48,14 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> logout() async => signedIn = null;
 
+  String? resetEmail;
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    if (!email.contains('@')) throw const AuthFailure('Invalid email address');
+    resetEmail = email;
+  }
+
   @override
   Future<UserEntity?> getCurrentUser() async => signedIn;
 
@@ -65,6 +74,7 @@ AuthViewModel _viewModel(FakeAuthRepository repo) => AuthViewModel(
   logoutUser: LogoutUser(repo),
   getCurrentUser: GetCurrentUser(repo),
   becomeWorker: BecomeWorker(repo),
+  sendPasswordReset: SendPasswordReset(repo),
 );
 
 void main() {
@@ -106,6 +116,24 @@ void main() {
 
     expect(vm.currentUser?.activeRole, 'worker');
     expect(vm.currentUser?.skill, 'Plumber');
+  });
+
+  test('sendPasswordReset returns true and sends the email', () async {
+    final repo = FakeAuthRepository();
+    final vm = _viewModel(repo);
+    final sent = await vm.sendPasswordReset('test@example.com');
+
+    expect(sent, isTrue);
+    expect(repo.resetEmail, 'test@example.com');
+    expect(vm.errorMessage, isNull);
+  });
+
+  test('sendPasswordReset shows the error on failure', () async {
+    final vm = _viewModel(FakeAuthRepository());
+    final sent = await vm.sendPasswordReset('bad');
+
+    expect(sent, isFalse);
+    expect(vm.errorMessage, 'Invalid email address');
   });
 
   test('logout clears the user', () async {

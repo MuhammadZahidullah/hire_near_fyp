@@ -6,6 +6,7 @@ import 'package:hire_near_fyp/features/auth/domain/usecases/get_current_user.dar
 import 'package:hire_near_fyp/features/auth/domain/usecases/login_user.dart';
 import 'package:hire_near_fyp/features/auth/domain/usecases/logout_user.dart';
 import 'package:hire_near_fyp/features/auth/domain/usecases/register_user.dart';
+import 'package:hire_near_fyp/features/auth/domain/usecases/send_password_reset.dart';
 
 /// Holds login state for the auth screens. Talks only to use cases,
 /// never to Firebase directly.
@@ -15,6 +16,7 @@ class AuthViewModel extends ChangeNotifier {
   final LogoutUser _logoutUser;
   final GetCurrentUser _getCurrentUser;
   final BecomeWorker _becomeWorker;
+  final SendPasswordReset _sendPasswordReset;
 
   AuthViewModel({
     required LoginUser loginUser,
@@ -22,11 +24,13 @@ class AuthViewModel extends ChangeNotifier {
     required LogoutUser logoutUser,
     required GetCurrentUser getCurrentUser,
     required BecomeWorker becomeWorker,
+    required SendPasswordReset sendPasswordReset,
   }) : _loginUser = loginUser,
        _registerUser = registerUser,
        _logoutUser = logoutUser,
        _getCurrentUser = getCurrentUser,
-       _becomeWorker = becomeWorker;
+       _becomeWorker = becomeWorker,
+       _sendPasswordReset = sendPasswordReset;
 
   // State
   UserEntity? _currentUser;
@@ -80,6 +84,33 @@ class AuthViewModel extends ChangeNotifier {
       _isLoading = false;
       _errorMessage = e.message;
       notifyListeners();
+    }
+  }
+
+  /// Clears the last error, e.g. when a new auth screen opens.
+  void clearError() {
+    if (_errorMessage == null) return;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  /// Emails a reset link. Returns true when the email was sent;
+  /// otherwise [errorMessage] says why.
+  Future<bool> sendPasswordReset(String email) async {
+    try {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+
+      await _sendPasswordReset(email);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } on AuthFailure catch (e) {
+      _isLoading = false;
+      _errorMessage = e.message;
+      notifyListeners();
+      return false;
     }
   }
 

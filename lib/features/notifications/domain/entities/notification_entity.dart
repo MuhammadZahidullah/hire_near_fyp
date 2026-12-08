@@ -1,29 +1,33 @@
+/// One in-app notification. Pure Dart: no Firebase here.
 class NotificationEntity {
-  final int id;
+  static const String typeBooking = 'booking';
+  static const String typeMessage = 'message';
+  static const String typeOffer = 'offer';
+  static const String typeReview = 'review';
+  static const String typeAccount = 'account';
+  static const String typeCancel = 'cancel';
+
+  final String id;
+
+  /// Who sees it.
+  final String userId;
   final String title;
-  final String message;
-  final String type; // 'booking' 'cancel' 'general'
-  final DateTime time;
-  final bool isRead;
+  final String body;
+  final String type;
+  final String? bookingId;
+  final String? chatId;
+  final bool read;
+  final DateTime createdAt;
 
-  NotificationEntity({
-    required this.id,
+  const NotificationEntity({
+    this.id = '',
+    required this.userId,
     required this.title,
-    required this.message,
+    required this.body,
     required this.type,
-    required this.time,
-    this.isRead = false, // default not read
+    this.bookingId,
+    this.chatId,
+    this.read = false,
+    required this.createdAt,
   });
-
-  // copyWith for updating isRead
-  NotificationEntity copyWith({bool? isRead}) {
-    return NotificationEntity(
-      id: id,
-      title: title,
-      message: message,
-      type: type,
-      time: time,
-      isRead: isRead ?? this.isRead,
-    );
-  }
 }

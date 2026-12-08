@@ -19,6 +19,17 @@ class MyApp extends StatelessWidget {
         darkTheme: AppTheme.dark,
         // Keep the light look until the screens are moved onto the theme.
         themeMode: ThemeMode.light,
+        // Very large phone font sizes break the layouts, so cap text
+        // scaling at 115%. Smaller settings are left as they are.
+        builder: (context, child) {
+          final media = MediaQuery.of(context);
+          return MediaQuery(
+            data: media.copyWith(
+              textScaler: media.textScaler.clamp(maxScaleFactor: 1.15),
+            ),
+            child: child!,
+          );
+        },
         home: const SplashScreen(),
       ),
     );

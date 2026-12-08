@@ -1,66 +1,91 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:hire_near_fyp/core/constants/booking_status.dart';
 import 'package:hire_near_fyp/features/booking/domain/entities/booking_entity.dart';
 
 /// Converts [BookingEntity] to and from a Firestore `bookings` document.
 class BookingModel {
   BookingModel._();
 
-  static Map<String, dynamic> toMap(BookingEntity booking) {
+  /// The Firestore field that records when a booking reached [status].
+  static String? timeFieldFor(String status) {
+    switch (status) {
+      case BookingStatus.accepted:
+        return 'acceptedAt';
+      case BookingStatus.onTheWay:
+        return 'onTheWayAt';
+      case BookingStatus.inProgress:
+        return 'startedAt';
+      case BookingStatus.completed:
+        return 'completedAt';
+      case BookingStatus.rejected:
+      case BookingStatus.cancelled:
+        return 'closedAt';
+      default:
+        return null;
+    }
+  }
+
+  static Map<String, dynamic> toMap(BookingEntity b) {
     return {
-      'id': booking.id,
-      'userId': booking.userId,
-      'customerName': booking.customerName,
-      'customerEmail': booking.customerEmail,
-      'workerId': booking.workerId,
-      'workerSkill': booking.workerSkill,
-      'workerName': booking.workerName,
-      'role': booking.role,
-      'location': booking.location,
-      'date': booking.date,
-      'time': booking.time,
-      'price': booking.price,
-      'status': booking.status,
-      'imageUrl': booking.imageUrl,
+      'code': b.code,
+      'customerId': b.customerId,
+      'customerName': b.customerName,
+      'customerPhone': b.customerPhone,
+      'customerAvatar': b.customerAvatar,
+      'workerId': b.workerId,
+      'workerName': b.workerName,
+      'workerSkill': b.workerSkill,
+      'workerPhone': b.workerPhone,
+      'workerAvatar': b.workerAvatar,
+      'workerRating': b.workerRating,
+      'workerReviewCount': b.workerReviewCount,
+      'service': b.service,
+      'date': Timestamp.fromDate(b.date),
+      'timeSlot': b.timeSlot,
+      'location': b.location,
+      'description': b.description,
+      'price': b.price,
+      'status': b.status,
+      'reviewed': b.reviewed,
+      'participants': [b.customerId, b.workerId],
     };
   }
 
-  /// Full mapping with defaults for missing fields.
-  static BookingEntity fromMap(Map<String, dynamic> map, {String? docId}) {
-    return BookingEntity(
-      id: map['id'] ?? 0,
-      userId: map['userId'],
-      customerName: map['customerName'],
-      customerEmail: map['customerEmail'],
-      workerId: map['workerId'],
-      workerSkill: map['workerSkill'],
-      firestoreId: docId,
-      workerName: map['workerName'] ?? '',
-      role: map['role'] ?? '',
-      location: map['location'] ?? '',
-      date: map['date'] ?? '',
-      time: map['time'] ?? '',
-      price: map['price'] ?? 0,
-      status: map['status'] ?? 'pending',
-      imageUrl: map['imageUrl'] ?? '',
-    );
+  static DateTime? _date(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    return null;
   }
 
-  /// The mapping the customer's booking list has always used: only the
-  /// fields that list shows, with no defaults.
-  static BookingEntity fromCustomerListMap(
-    Map<String, dynamic> data,
-    String docId,
-  ) {
+  static BookingEntity fromMap(Map<String, dynamic> map, {String docId = ''}) {
     return BookingEntity(
-      id: data['id'] ?? 0,
-      firestoreId: docId,
-      workerName: data['workerName'],
-      role: data['role'],
-      location: data['location'],
-      date: data['date'],
-      time: data['time'],
-      price: data['price'],
-      status: data['status'],
-      imageUrl: data['imageUrl'],
+      id: docId,
+      code: map['code'] ?? '',
+      customerId: map['customerId'] ?? '',
+      customerName: map['customerName'] ?? 'Customer',
+      customerPhone: map['customerPhone'] ?? '',
+      customerAvatar: map['customerAvatar'],
+      workerId: map['workerId'] ?? '',
+      workerName: map['workerName'] ?? 'Worker',
+      workerSkill: map['workerSkill'] ?? '',
+      workerPhone: map['workerPhone'] ?? '',
+      workerAvatar: map['workerAvatar'],
+      workerRating: (map['workerRating'] as num?)?.toDouble() ?? 0,
+      workerReviewCount: (map['workerReviewCount'] as num?)?.toInt() ?? 0,
+      service: map['service'] ?? '',
+      date: _date(map['date']) ?? DateTime.now(),
+      timeSlot: map['timeSlot'] ?? '',
+      location: map['location'] ?? '',
+      description: map['description'] ?? '',
+      price: (map['price'] as num?)?.toInt() ?? 0,
+      status: map['status'] ?? BookingStatus.pending,
+      createdAt: _date(map['createdAt']),
+      acceptedAt: _date(map['acceptedAt']),
+      onTheWayAt: _date(map['onTheWayAt']),
+      startedAt: _date(map['startedAt']),
+      completedAt: _date(map['completedAt']),
+      closedAt: _date(map['closedAt']),
+      reviewed: map['reviewed'] ?? false,
     );
   }
 }

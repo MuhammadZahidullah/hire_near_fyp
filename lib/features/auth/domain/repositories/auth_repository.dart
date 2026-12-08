@@ -18,6 +18,10 @@ abstract class AuthRepository {
 
   Future<void> logout();
 
+  /// Emails the user a link to reset their password.
+  /// Throws `AuthFailure` with a readable message.
+  Future<void> sendPasswordReset(String email);
+
   /// The signed-in user's profile, or null if nobody is signed in
   /// or their profile document does not exist.
   Future<UserEntity?> getCurrentUser();

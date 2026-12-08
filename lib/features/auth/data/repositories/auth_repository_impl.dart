@@ -61,6 +61,15 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() => _remote.signOut();
 
   @override
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _remote.sendPasswordResetEmail(email);
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(_errorMessage(e.code));
+    }
+  }
+
+  @override
   Future<UserEntity?> getCurrentUser() async {
     final uid = _remote.currentUid;
     if (uid == null) return null;
@@ -103,6 +112,12 @@ class AuthRepositoryImpl implements AuthRepository {
         return 'Password is too weak';
       case 'invalid-email':
         return 'Invalid email address';
+      case 'invalid-credential':
+        return 'Wrong email or password';
+      case 'too-many-requests':
+        return 'Too many attempts. Try again later';
+      case 'network-request-failed':
+        return 'No internet connection';
       default:
         return 'Something went wrong';
     }

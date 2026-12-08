@@ -1,71 +1,144 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/core/constants/booking_status.dart';
 import 'package:hire_near_fyp/features/booking/domain/entities/booking_entity.dart';
-import 'package:hire_near_fyp/features/booking/domain/usecases/get_all_bookings.dart';
-import 'package:hire_near_fyp/features/booking/domain/usecases/update_booking_status.dart';
+import 'package:hire_near_fyp/features/booking/domain/usecases/booking_usecases.dart';
 
-/// Booking requests shown on the worker dashboard.
-class WorkerDashboardViewModel extends ChangeNotifier {
-  final GetAllBookings _getAllBookings;
-  final UpdateBookingStatus _updateBookingStatus;
+/// Tabs on the worker's My Bookings screen.
+enum WorkerBookingTab { pending, accepted, inProgress, completed, rejected }
 
-  WorkerDashboardViewModel({
-    required GetAllBookings getAllBookings,
-    required UpdateBookingStatus updateBookingStatus,
-  }) : _getAllBookings = getAllBookings,
-       _updateBookingStatus = updateBookingStatus;
-
-  final List<BookingEntity> _bookings = [];
-
-  List<BookingEntity> get allBookings => _bookings;
-
-  List<BookingEntity> get pendingBookings =>
-      _bookings.where((b) => b.status == BookingStatus.pending).toList();
-
-  List<BookingEntity> get acceptedBookings =>
-      _bookings.where((b) => b.status == BookingStatus.accepted).toList();
-
-  List<BookingEntity> get completedBookings =>
-      _bookings.where((b) => b.status == BookingStatus.completed).toList();
-
-  List<BookingEntity> get rejectedBookings =>
-      _bookings.where((b) => b.status == BookingStatus.rejected).toList();
-
-  Future<void> loadBookings() async {
-    try {
-      final bookings = await _getAllBookings();
-      _bookings
-        ..clear()
-        ..addAll(bookings);
-      notifyListeners();
-    } catch (e) {
-      debugPrint("Worker Dashboard Error: $e");
+extension WorkerBookingTabX on WorkerBookingTab {
+  String get label {
+    switch (this) {
+      case WorkerBookingTab.pending:
+        return 'Pending';
+      case WorkerBookingTab.accepted:
+        return 'Accepted';
+      case WorkerBookingTab.inProgress:
+        return 'In Progress';
+      case WorkerBookingTab.completed:
+        return 'Completed';
+      case WorkerBookingTab.rejected:
+        return 'Rejected';
     }
   }
 
-  Future<void> acceptBooking(int bookingId) =>
-      _setStatus(bookingId, BookingStatus.accepted, 'Accept');
-
-  Future<void> rejectBooking(int bookingId) =>
-      _setStatus(bookingId, BookingStatus.rejected, 'Reject');
-
-  Future<void> completeBooking(int bookingId) =>
-      _setStatus(bookingId, BookingStatus.completed, 'Complete');
-
-  Future<void> _setStatus(int bookingId, String status, String action) async {
-    try {
-      final index = _bookings.indexWhere((b) => b.id == bookingId);
-      if (index == -1) return;
-
-      final booking = _bookings[index];
-      if (booking.firestoreId == null) return;
-
-      await _updateBookingStatus(booking.firestoreId!, status);
-
-      _bookings[index] = booking.copyWith(status: status);
-      notifyListeners();
-    } catch (e) {
-      debugPrint("$action Booking Error: $e");
+  bool matches(BookingEntity b) {
+    switch (this) {
+      case WorkerBookingTab.pending:
+        return b.status == BookingStatus.pending;
+      case WorkerBookingTab.accepted:
+        return b.status == BookingStatus.accepted;
+      case WorkerBookingTab.inProgress:
+        return b.status == BookingStatus.onTheWay ||
+            b.status == BookingStatus.inProgress;
+      case WorkerBookingTab.completed:
+        return b.status == BookingStatus.completed;
+      case WorkerBookingTab.rejected:
+        return b.isClosed;
     }
+  }
+}
+
+/// The next step a worker can take on a booking, if any.
+String? nextWorkerStatus(String status) {
+  switch (status) {
+    case BookingStatus.accepted:
+      return BookingStatus.onTheWay;
+    case BookingStatus.onTheWay:
+      return BookingStatus.inProgress;
+    case BookingStatus.inProgress:
+      return BookingStatus.completed;
+    default:
+      return null;
+  }
+}
+
+/// Button text for [nextWorkerStatus].
+String nextWorkerActionLabel(String status) {
+  switch (status) {
+    case BookingStatus.accepted:
+      return 'Start Journey';
+    case BookingStatus.onTheWay:
+      return 'Start Service';
+    case BookingStatus.inProgress:
+      return 'Mark Completed';
+    default:
+      return '';
+  }
+}
+
+/// Bookings sent to the signed-in worker, kept live from Firestore.
+class WorkerDashboardViewModel extends ChangeNotifier {
+  final WatchWorkerBookings _watchBookings;
+  final ChangeBookingStatus _changeStatus;
+
+  WorkerDashboardViewModel({
+    required WatchWorkerBookings watchBookings,
+    required ChangeBookingStatus changeStatus,
+  }) : _watchBookings = watchBookings,
+       _changeStatus = changeStatus;
+
+  List<BookingEntity> _bookings = [];
+  StreamSubscription<List<BookingEntity>>? _sub;
+  bool _loaded = false;
+  final Set<String> _busy = {};
+
+  List<BookingEntity> get allBookings => _bookings;
+  bool get loaded => _loaded;
+  bool isBusy(String bookingId) => _busy.contains(bookingId);
+
+  List<BookingEntity> tab(WorkerBookingTab t) =>
+      _bookings.where(t.matches).toList();
+
+  List<BookingEntity> get pendingBookings => tab(WorkerBookingTab.pending);
+
+  int get completedCount => tab(WorkerBookingTab.completed).length;
+
+  void start(String uid) {
+    _sub?.cancel();
+    _sub = _watchBookings(uid).listen((list) {
+      _bookings = list;
+      _loaded = true;
+      notifyListeners();
+    }, onError: (Object e) => debugPrint('Worker bookings error: $e'));
+  }
+
+  void stop() {
+    _sub?.cancel();
+    _sub = null;
+    _bookings = [];
+    _loaded = false;
+  }
+
+  Future<bool> setStatus(BookingEntity booking, String status) async {
+    _busy.add(booking.id);
+    notifyListeners();
+    try {
+      await _changeStatus(booking, status);
+      return true;
+    } catch (e) {
+      debugPrint('Worker status error: $e');
+      return false;
+    } finally {
+      _busy.remove(booking.id);
+      notifyListeners();
+    }
+  }
+
+  Future<bool> accept(BookingEntity b) => setStatus(b, BookingStatus.accepted);
+  Future<bool> decline(BookingEntity b) => setStatus(b, BookingStatus.rejected);
+
+  Future<bool> advance(BookingEntity b) {
+    final next = nextWorkerStatus(b.status);
+    if (next == null) return Future.value(false);
+    return setStatus(b, next);
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 }

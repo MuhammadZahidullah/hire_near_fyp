@@ -35,6 +35,9 @@ class AuthRemoteDataSource {
 
   Future<void> signOut() => _auth.signOut();
 
+  Future<void> sendPasswordResetEmail(String email) =>
+      _auth.sendPasswordResetEmail(email: email);
+
   Future<void> setUserDoc(String uid, Map<String, dynamic> data) =>
       _users.doc(uid).set(data);
 

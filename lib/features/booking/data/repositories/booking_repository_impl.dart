@@ -9,49 +9,48 @@ class BookingRepositoryImpl implements BookingRepository {
   BookingRepositoryImpl(this._remote);
 
   @override
-  Future<BookingEntity?> addBooking(BookingEntity booking) async {
-    final uid = _remote.currentUid;
-    if (uid == null) return null;
-
-    final docId = await _remote.add({
-      'id': booking.id,
-      'userId': uid,
-      'workerId': booking.workerId,
-      'workerSkill': booking.workerSkill,
-      'workerName': booking.workerName,
-      'role': booking.role,
-      'location': booking.location,
-      'date': booking.date,
-      'time': booking.time,
-      'price': booking.price,
-      'status': booking.status,
-      'imageUrl': booking.imageUrl,
-    });
-    return booking.copyWith(firestoreId: docId);
+  Future<BookingEntity> createBooking(BookingEntity booking) async {
+    final id = await _remote.add(BookingModel.toMap(booking));
+    return booking.copyWith(id: id);
   }
 
-  @override
-  Future<List<BookingEntity>?> getMyBookings() async {
-    final uid = _remote.currentUid;
-    if (uid == null) return null;
-
-    final snapshot = await _remote.getForUser(uid);
-    return [
-      for (final doc in snapshot.docs)
-        BookingModel.fromCustomerListMap(doc.data(), doc.id),
-    ];
-  }
-
-  @override
-  Future<List<BookingEntity>> getAllBookings() async {
-    final snapshot = await _remote.getAll();
-    return [
-      for (final doc in snapshot.docs)
-        BookingModel.fromMap(doc.data(), docId: doc.id),
-    ];
-  }
+  Stream<List<BookingEntity>> _list(String field, String uid) =>
+      _remote.watchWhere(field, uid).map((snap) {
+        final list = [
+          for (final doc in snap.docs)
+            BookingModel.fromMap(doc.data(), docId: doc.id),
+        ];
+        // Newest first. Sorting here means Firestore needs no extra index.
+        list.sort(
+          (a, b) => (b.createdAt ?? b.date).compareTo(a.createdAt ?? a.date),
+        );
+        return list;
+      });
 
   @override
-  Future<void> updateStatus(String bookingDocId, String status) =>
-      _remote.updateStatus(bookingDocId, status);
+  Stream<List<BookingEntity>> watchCustomerBookings(String uid) =>
+      _list('customerId', uid);
+
+  @override
+  Stream<List<BookingEntity>> watchWorkerBookings(String uid) =>
+      _list('workerId', uid);
+
+  @override
+  Stream<BookingEntity?> watchBooking(String bookingId) =>
+      _remote.watch(bookingId).map(
+        (doc) => doc.exists
+            ? BookingModel.fromMap(doc.data()!, docId: doc.id)
+            : null,
+      );
+
+  @override
+  Future<void> updateStatus(String bookingId, String status) => _remote.update(
+    bookingId,
+    {'status': status},
+    timeField: BookingModel.timeFieldFor(status),
+  );
+
+  @override
+  Future<void> markReviewed(String bookingId) =>
+      _remote.update(bookingId, {'reviewed': true});
 }

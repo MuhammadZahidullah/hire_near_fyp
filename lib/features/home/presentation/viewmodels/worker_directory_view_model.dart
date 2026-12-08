@@ -1,0 +1,154 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:hire_near_fyp/features/auth/domain/entities/user_entity.dart';
+import 'package:hire_near_fyp/features/profile/domain/usecases/user_usecases.dart';
+
+/// How a list of workers can be ordered.
+enum WorkerSort { recommended, topRated, priceLow, priceHigh }
+
+extension WorkerSortLabel on WorkerSort {
+  String get label {
+    switch (this) {
+      case WorkerSort.recommended:
+        return 'Recommended';
+      case WorkerSort.topRated:
+        return 'Top Rated';
+      case WorkerSort.priceLow:
+        return 'Price: Low to High';
+      case WorkerSort.priceHigh:
+        return 'Price: High to Low';
+    }
+  }
+}
+
+/// Filters and sorts [workers]. Kept as a plain function so it is easy to
+/// test.
+List<UserEntity> filterWorkers(
+  List<UserEntity> workers, {
+  String? skill,
+  String query = '',
+  String? city,
+  WorkerSort sort = WorkerSort.recommended,
+}) {
+  final q = query.trim().toLowerCase();
+  final list = workers.where((w) {
+    if (skill != null && w.skill != skill) return false;
+    if (q.isNotEmpty) {
+      final haystack = [
+        w.name,
+        w.skill ?? '',
+        w.city,
+        w.area,
+        ...w.services,
+      ].join(' ').toLowerCase();
+      if (!haystack.contains(q)) return false;
+    }
+    return true;
+  }).toList();
+
+  int recommended(UserEntity a, UserEntity b) {
+    // Same city first, then online, then rating.
+    if (city != null && city.isNotEmpty) {
+      final ac = a.city == city ? 0 : 1;
+      final bc = b.city == city ? 0 : 1;
+      if (ac != bc) return ac - bc;
+    }
+    if (a.isOnline != b.isOnline) return a.isOnline ? -1 : 1;
+    return b.rating.compareTo(a.rating);
+  }
+
+  switch (sort) {
+    case WorkerSort.recommended:
+      list.sort(recommended);
+      break;
+    case WorkerSort.topRated:
+      list.sort((a, b) => b.rating.compareTo(a.rating));
+      break;
+    case WorkerSort.priceLow:
+      list.sort((a, b) => a.priceOrZero.compareTo(b.priceOrZero));
+      break;
+    case WorkerSort.priceHigh:
+      list.sort((a, b) => b.priceOrZero.compareTo(a.priceOrZero));
+      break;
+  }
+  return list;
+}
+
+/// Every worker profile, kept live, for Home, search and categories.
+class WorkerDirectoryViewModel extends ChangeNotifier {
+  final WatchWorkers _watchWorkers;
+  final WatchUser _watchUser;
+
+  WorkerDirectoryViewModel({
+    required WatchWorkers watchWorkers,
+    required WatchUser watchUser,
+  }) : _watchWorkers = watchWorkers,
+       _watchUser = watchUser;
+
+  List<UserEntity> _workers = [];
+  StreamSubscription<List<UserEntity>>? _sub;
+  String _myId = '';
+  bool _loaded = false;
+  String _selectedCity = 'Islamabad';
+
+  bool get loaded => _loaded;
+  String get selectedCity => _selectedCity;
+
+  /// All workers except the signed-in user.
+  List<UserEntity> get workers =>
+      _workers.where((w) => w.id != _myId).toList();
+
+  List<UserEntity> get nearby =>
+      filterWorkers(workers, city: _selectedCity);
+
+  void start(String myId) {
+    _myId = myId;
+    if (_sub != null) return;
+    _sub = _watchWorkers().listen((list) {
+      _workers = list;
+      _loaded = true;
+      notifyListeners();
+    }, onError: (Object e) => debugPrint('Workers stream error: $e'));
+  }
+
+  void stop() {
+    _sub?.cancel();
+    _sub = null;
+    _workers = [];
+    _loaded = false;
+  }
+
+  void selectCity(String city) {
+    _selectedCity = city;
+    notifyListeners();
+  }
+
+  UserEntity? byId(String id) {
+    for (final w in _workers) {
+      if (w.id == id) return w;
+    }
+    return null;
+  }
+
+  /// Live profile of one worker.
+  Stream<UserEntity?> watchWorker(String id) => _watchUser(id);
+
+  List<UserEntity> search({
+    String? skill,
+    String query = '',
+    WorkerSort sort = WorkerSort.recommended,
+  }) => filterWorkers(
+    workers,
+    skill: skill,
+    query: query,
+    city: _selectedCity,
+    sort: sort,
+  );
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+}

@@ -2,15 +2,20 @@ import 'package:hire_near_fyp/features/booking/domain/entities/booking_entity.da
 
 /// What the app needs from a bookings backend.
 abstract class BookingRepository {
-  /// Saves a booking for the signed-in customer and returns it with its
-  /// stored id, or null if nobody is signed in.
-  Future<BookingEntity?> addBooking(BookingEntity booking);
+  /// Saves a new booking and returns it with its document id.
+  Future<BookingEntity> createBooking(BookingEntity booking);
 
-  /// The signed-in customer's bookings, or null if nobody is signed in.
-  Future<List<BookingEntity>?> getMyBookings();
+  /// Live bookings where [uid] is the customer.
+  Stream<List<BookingEntity>> watchCustomerBookings(String uid);
 
-  /// Every booking (used by the worker dashboard).
-  Future<List<BookingEntity>> getAllBookings();
+  /// Live bookings where [uid] is the worker.
+  Stream<List<BookingEntity>> watchWorkerBookings(String uid);
 
-  Future<void> updateStatus(String bookingDocId, String status);
+  /// Live single booking (null if it was deleted).
+  Stream<BookingEntity?> watchBooking(String bookingId);
+
+  /// Sets the status and the time it changed.
+  Future<void> updateStatus(String bookingId, String status);
+
+  Future<void> markReviewed(String bookingId);
 }
