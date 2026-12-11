@@ -14,6 +14,9 @@ import 'package:hire_near_fyp/features/profile/presentation/viewmodels/profile_v
 import 'package:hire_near_fyp/features/profile/presentation/widgets/info_sheets.dart';
 import 'package:provider/provider.dart';
 
+/// Highest starting price a worker can set.
+const int maxWorkerPrice = 100000;
+
 /// "Become a Professional": a customer fills in their work profile and
 /// switches to worker mode. With [editMode] a worker edits that profile.
 class BecomeProfessionalScreen extends StatefulWidget {
@@ -152,6 +155,8 @@ class _BecomeProfessionalScreenState extends State<BecomeProfessionalScreen> {
       problem = 'Choose your profession, experience and city';
     } else if (price <= 0) {
       problem = 'Enter your starting price';
+    } else if (price > maxWorkerPrice) {
+      problem = 'Price can be at most PKR 100,000';
     } else if (_services.isEmpty) {
       problem = 'Add at least one service you offer';
     } else if (_about.text.trim().length < 20) {

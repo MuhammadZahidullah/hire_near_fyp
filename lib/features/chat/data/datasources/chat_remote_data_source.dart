@@ -33,6 +33,8 @@ class ChatRemoteDataSource {
     required String receiverId,
     required String text,
     required String type,
+    String? audio,
+    int? durationMs,
   }) {
     final batch = _firestore.batch();
     final messageRef = _chats
@@ -44,6 +46,8 @@ class ChatRemoteDataSource {
       'text': text,
       'type': type,
       'createdAt': FieldValue.serverTimestamp(),
+      if (audio != null) 'audio': audio,
+      if (durationMs != null) 'durationMs': durationMs,
     });
     batch.update(_chats.doc(chatId), {
       'lastMessage': text,

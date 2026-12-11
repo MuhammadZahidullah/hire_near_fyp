@@ -36,6 +36,7 @@ class ChatEntity {
 class MessageEntity {
   static const String typeText = 'text';
   static const String typeLocation = 'location';
+  static const String typeVoice = 'voice';
 
   final String id;
   final String senderId;
@@ -43,13 +44,22 @@ class MessageEntity {
   final String type;
   final DateTime createdAt;
 
+  /// Voice notes only: the recorded audio (AAC, base64) and its length.
+  final String? audio;
+  final int durationMs;
+
   const MessageEntity({
     this.id = '',
     required this.senderId,
     required this.text,
     this.type = typeText,
     required this.createdAt,
+    this.audio,
+    this.durationMs = 0,
   });
+
+  bool get isVoice => type == typeVoice && (audio?.isNotEmpty ?? false);
+  Duration get duration => Duration(milliseconds: durationMs);
 }
 
 /// The two people in a chat, used to start one.

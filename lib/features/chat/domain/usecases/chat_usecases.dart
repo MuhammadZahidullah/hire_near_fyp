@@ -36,12 +36,16 @@ class SendMessage {
     required String receiverId,
     required String text,
     String type = MessageEntity.typeText,
+    String? audio,
+    int? durationMs,
   }) => _repo.sendMessage(
     chatId: chatId,
     senderId: senderId,
     receiverId: receiverId,
     text: text,
     type: type,
+    audio: audio,
+    durationMs: durationMs,
   );
 }
 

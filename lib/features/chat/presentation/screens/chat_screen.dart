@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/core/theme/app_colors.dart';
 import 'package:hire_near_fyp/core/theme/hn_text.dart';
@@ -8,6 +10,7 @@ import 'package:hire_near_fyp/core/widgets/hn_widgets.dart';
 import 'package:hire_near_fyp/features/auth/domain/entities/user_entity.dart';
 import 'package:hire_near_fyp/features/chat/domain/entities/chat_entity.dart';
 import 'package:hire_near_fyp/features/chat/presentation/viewmodels/chat_view_model.dart';
+import 'package:hire_near_fyp/features/chat/presentation/widgets/voice_widgets.dart';
 import 'package:hire_near_fyp/features/home/presentation/viewmodels/worker_directory_view_model.dart';
 import 'package:hire_near_fyp/features/profile/presentation/viewmodels/profile_view_model.dart';
 import 'package:provider/provider.dart';
@@ -29,9 +32,19 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _showAttach = false;
   int _lastCount = 0;
 
+  final _recorder = VoiceRecorder();
+  Timer? _ticker;
+  Duration _elapsed = Duration.zero;
+  bool _sendingVoice = false;
+  bool _hasText = false;
+
   @override
   void initState() {
     super.initState();
+    _text.addListener(() {
+      final has = _text.text.trim().isNotEmpty;
+      if (has != _hasText) setState(() => _hasText = has);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<ChatViewModel>().markRead(widget.chatId);
     });
@@ -39,9 +52,80 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    _ticker?.cancel();
+    if (_recorder.isRecording) _recorder.cancel();
+    _recorder.dispose();
     _text.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  Future<void> _startRecording() async {
+    FocusScope.of(context).unfocus();
+    bool ok;
+    try {
+      ok = await _recorder.start();
+    } catch (e) {
+      debugPrint('Record start error: $e');
+      ok = false;
+    }
+    if (!mounted) return;
+    if (!ok) {
+      showHnMessage(
+        context,
+        'Allow microphone access to send voice messages',
+        error: true,
+      );
+      return;
+    }
+    setState(() {
+      _showAttach = false;
+      _elapsed = Duration.zero;
+    });
+    _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (!mounted) return;
+      setState(() => _elapsed = _recorder.elapsed);
+      if (_elapsed >= ChatViewModel.maxVoiceLength) _stopAndSendVoice();
+    });
+  }
+
+  Future<void> _cancelRecording() async {
+    _ticker?.cancel();
+    await _recorder.cancel();
+    if (mounted) setState(() => _elapsed = Duration.zero);
+  }
+
+  Future<void> _stopAndSendVoice() async {
+    if (!_recorder.isRecording || _sendingVoice) return;
+    _ticker?.cancel();
+    setState(() => _sendingVoice = true);
+    final vm = context.read<ChatViewModel>();
+    VoiceRecording? rec;
+    try {
+      rec = await _recorder.stop();
+    } catch (e) {
+      debugPrint('Record stop error: $e');
+    }
+    if (!mounted) return;
+    if (rec == null) {
+      setState(() => _sendingVoice = false);
+      showHnMessage(context, 'Hold on a bit longer to record a message');
+      return;
+    }
+    final ok = await vm.sendVoice(
+      widget.chatId,
+      widget.other.id,
+      rec.bytes,
+      rec.length,
+    );
+    if (!mounted) return;
+    setState(() {
+      _sendingVoice = false;
+      _elapsed = Duration.zero;
+    });
+    if (!ok) {
+      showHnMessage(context, 'Voice message not sent. Try again.', error: true);
+    }
   }
 
   Future<void> _send({String? text, String type = MessageEntity.typeText}) async {
@@ -82,6 +166,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     final vm = context.read<ChatViewModel>();
     final me = context.watch<ChatViewModel>().uid;
+    final recording = _recorder.isRecording || _sendingVoice;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7F5),
@@ -199,24 +284,34 @@ class _ChatScreenState extends State<ChatScreen> {
             child: Row(
               children: [
                 Material(
-                  color: AppColors.authGreenMint,
+                  color: recording
+                      ? const Color(0xFFFDE8E8)
+                      : AppColors.authGreenMint,
                   shape: const CircleBorder(),
                   child: InkWell(
                     customBorder: const CircleBorder(),
-                    onTap: () => setState(() => _showAttach = !_showAttach),
+                    onTap: recording
+                        ? (_sendingVoice ? null : _cancelRecording)
+                        : () => setState(() => _showAttach = !_showAttach),
                     child: SizedBox(
                       width: 48,
                       height: 48,
                       child: Icon(
-                        _showAttach ? Icons.close : Icons.add,
-                        color: AppColors.authGreenDark,
+                        recording
+                            ? Icons.delete_outline
+                            : (_showAttach ? Icons.close : Icons.add),
+                        color: recording
+                            ? Colors.redAccent
+                            : AppColors.authGreenDark,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Container(
+                  child: recording
+                      ? RecordingStrip(elapsed: _elapsed)
+                      : Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
                       color: AppColors.authSurface,
@@ -244,11 +339,26 @@ class _ChatScreenState extends State<ChatScreen> {
                   color: AppColors.authGreen,
                   child: InkWell(
                     customBorder: const CircleBorder(),
-                    onTap: _send,
-                    child: const SizedBox(
+                    onTap: recording
+                        ? _stopAndSendVoice
+                        : (_hasText ? _send : _startRecording),
+                    child: SizedBox(
                       width: 52,
                       height: 52,
-                      child: Icon(Icons.send_rounded, color: Colors.white),
+                      child: _sendingVoice
+                          ? const Padding(
+                              padding: EdgeInsets.all(15),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Icon(
+                              recording || _hasText
+                                  ? Icons.send_rounded
+                                  : Icons.mic_rounded,
+                              color: Colors.white,
+                            ),
                     ),
                   ),
                 ),
@@ -412,10 +522,17 @@ class _Bubble extends StatelessWidget {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: Text(
-              message.text,
-              style: hnStyle(15, color: Colors.black87, height: 1.35),
-            ),
+            child: message.isVoice
+                ? VoiceMessagePlayer(
+                    messageId: message.id,
+                    audioBase64: message.audio!,
+                    length: message.duration,
+                    mine: mine,
+                  )
+                : Text(
+                    message.text,
+                    style: hnStyle(15, color: Colors.black87, height: 1.35),
+                  ),
           ),
           const SizedBox(height: 2),
           Row(

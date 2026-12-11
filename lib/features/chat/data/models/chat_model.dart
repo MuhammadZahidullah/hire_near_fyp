@@ -35,6 +35,8 @@ class ChatModel {
       text: map['text'] ?? '',
       type: map['type'] ?? MessageEntity.typeText,
       createdAt: _date(map['createdAt']) ?? DateTime.now(),
+      audio: map['audio'] as String?,
+      durationMs: (map['durationMs'] as num?)?.toInt() ?? 0,
     );
   }
 }

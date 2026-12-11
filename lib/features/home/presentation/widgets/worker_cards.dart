@@ -154,15 +154,22 @@ class WorkerGridCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     worker.skill ?? 'Professional',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: hnStyle(13, color: Colors.black54),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '${Fmt.pkr(worker.priceOrZero)}${worker.priceUnit}',
-                    style: hnStyle(
-                      14.5,
-                      weight: FontWeight.w700,
-                      color: Colors.black,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '${Fmt.pkr(worker.priceOrZero)}${worker.priceUnit}',
+                      maxLines: 1,
+                      style: hnStyle(
+                        14.5,
+                        weight: FontWeight.w700,
+                        color: Colors.black,
+                      ),
                     ),
                   ),
                 ],
@@ -253,9 +260,16 @@ class WorkerListTile extends StatelessWidget {
             children: [
               FavoriteButton(workerId: worker.id, size: 32),
               const SizedBox(height: 12),
-              Text(
-                Fmt.pkr(worker.priceOrZero),
-                style: hnStyle(14, weight: FontWeight.w700, color: Colors.black),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 96),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    Fmt.pkr(worker.priceOrZero),
+                    maxLines: 1,
+                    style: hnStyle(14, weight: FontWeight.w700, color: Colors.black),
+                  ),
+                ),
               ),
               Text(
                 worker.priceType == 'fixed' ? 'fixed' : 'per hour',

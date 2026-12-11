@@ -17,6 +17,8 @@ abstract class ChatRepository {
     required String receiverId,
     required String text,
     String type,
+    String? audio,
+    int? durationMs,
   });
 
   Future<void> markRead(String chatId, String uid);

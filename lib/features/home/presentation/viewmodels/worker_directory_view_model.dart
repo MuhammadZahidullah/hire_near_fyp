@@ -95,9 +95,16 @@ class WorkerDirectoryViewModel extends ChangeNotifier {
   bool get loaded => _loaded;
   String get selectedCity => _selectedCity;
 
-  /// All workers except the signed-in user.
-  List<UserEntity> get workers =>
-      _workers.where((w) => w.id != _myId).toList();
+  /// Workers customers can book: everyone except the signed-in user,
+  /// and only once they have set a profession and a price.
+  List<UserEntity> get workers => _workers
+      .where(
+        (w) =>
+            w.id != _myId &&
+            (w.skill ?? '').isNotEmpty &&
+            w.priceOrZero > 0,
+      )
+      .toList();
 
   List<UserEntity> get nearby =>
       filterWorkers(workers, city: _selectedCity);

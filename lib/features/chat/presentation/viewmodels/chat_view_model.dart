@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/features/chat/domain/entities/chat_entity.dart';
@@ -88,6 +90,43 @@ class ChatViewModel extends ChangeNotifier {
       debugPrint('Send message error: $e');
       return false;
     }
+  }
+
+  /// Voice notes are kept in the message itself (base64), so they work
+  /// on the free Firebase plan without Storage. A Firestore document can
+  /// hold up to 1 MB, which is why recordings are capped at
+  /// [maxVoiceLength] and recorded at a low bit rate.
+  static const Duration maxVoiceLength = Duration(seconds: 60);
+  static const int maxVoiceBytes = 700 * 1024;
+
+  Future<bool> sendVoice(
+    String chatId,
+    String receiverId,
+    Uint8List bytes,
+    Duration length,
+  ) async {
+    if (bytes.isEmpty || bytes.length > maxVoiceBytes) return false;
+    try {
+      await _sendMessage(
+        chatId: chatId,
+        senderId: _uid,
+        receiverId: receiverId,
+        text: '🎤 Voice message (${voiceLabel(length)})',
+        type: MessageEntity.typeVoice,
+        audio: base64Encode(bytes),
+        durationMs: length.inMilliseconds,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Send voice error: $e');
+      return false;
+    }
+  }
+
+  /// 0:07, 1:00
+  static String voiceLabel(Duration d) {
+    final s = d.inSeconds;
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
   Future<void> markRead(String chatId) async {
