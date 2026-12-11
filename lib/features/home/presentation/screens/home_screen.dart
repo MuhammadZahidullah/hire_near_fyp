@@ -26,6 +26,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final directory = context.watch<WorkerDirectoryViewModel>();
     final nearby = directory.nearby.take(10).toList();
+    final popular = directory.popular;
 
     return HnBackground(
       color: AppColors.pageBg,
@@ -58,6 +59,39 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 18),
             const _PromoBanner(),
             const SizedBox(height: 20),
+            if (popular.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: HnSectionHeader(
+                  title: 'Popular Professionals',
+                  actionText: 'See All',
+                  onAction: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const WorkerListScreen(
+                        title: 'Popular Professionals',
+                        initialSort: WorkerSort.popular,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 262,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  itemCount: popular.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (_, i) => WorkerGridCard(worker: popular[i]),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: HnSectionHeader(

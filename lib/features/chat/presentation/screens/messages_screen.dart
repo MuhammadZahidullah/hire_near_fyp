@@ -145,6 +145,10 @@ class _ChatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unread = chat.unreadFor(me);
+    final otherRead = chat.lastRead[chat.otherId(me)];
+    final seen = otherRead != null &&
+        chat.lastMessageAt != null &&
+        !chat.lastMessageAt!.isAfter(otherRead);
     final mine = chat.lastSenderId == me;
     return HnCard(
       margin: const EdgeInsets.only(bottom: 10),
@@ -200,10 +204,10 @@ class _ChatTile extends StatelessWidget {
                 Row(
                   children: [
                     if (mine) ...[
-                      const Icon(
-                        Icons.done_all,
+                      Icon(
+                        seen ? Icons.done_all : Icons.done,
                         size: 16,
-                        color: AppColors.authGreen,
+                        color: seen ? AppColors.authGreen : Colors.black45,
                       ),
                       const SizedBox(width: 4),
                     ],

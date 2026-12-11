@@ -92,6 +92,9 @@ class UserEntity {
 
   int get priceOrZero => price ?? 0;
 
+  /// A worker can be booked only once they have a profession and a price.
+  bool get hasWorkerProfile => (skill ?? '').isNotEmpty && priceOrZero > 0;
+
   String get priceUnit => priceType == 'fixed' ? '' : '/hr';
 
   UserEntity copyWith({

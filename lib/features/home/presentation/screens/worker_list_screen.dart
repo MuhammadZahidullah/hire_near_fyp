@@ -13,6 +13,7 @@ class WorkerListScreen extends StatefulWidget {
   final String? skill;
   final bool autofocusSearch;
   final bool openSortOnStart;
+  final WorkerSort initialSort;
 
   const WorkerListScreen({
     super.key,
@@ -20,6 +21,7 @@ class WorkerListScreen extends StatefulWidget {
     this.skill,
     this.autofocusSearch = false,
     this.openSortOnStart = false,
+    this.initialSort = WorkerSort.recommended,
   });
 
   @override
@@ -28,7 +30,7 @@ class WorkerListScreen extends StatefulWidget {
 
 class _WorkerListScreenState extends State<WorkerListScreen> {
   final _search = TextEditingController();
-  WorkerSort _sort = WorkerSort.recommended;
+  late WorkerSort _sort = widget.initialSort;
 
   @override
   void initState() {

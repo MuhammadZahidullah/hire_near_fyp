@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hire_near_fyp/app/session.dart';
 import 'package:hire_near_fyp/features/auth/presentation/viewmodels/auth_view_model.dart';
+import 'package:hire_near_fyp/features/become_worker/presentation/screens/become_professional_screen.dart';
 import 'package:hire_near_fyp/features/home/presentation/screens/main_screen.dart';
 import 'package:hire_near_fyp/features/profile/presentation/viewmodels/profile_view_model.dart';
 import 'package:hire_near_fyp/features/wallet/presentation/screens/earnings_screen.dart';
@@ -48,6 +49,11 @@ class _WorkerShellState extends State<WorkerShell> {
 
   @override
   Widget build(BuildContext context) {
+    final me = context.watch<ProfileViewModel>().user;
+    // Workers must finish their profile before using the worker app.
+    if (me != null && !me.hasWorkerProfile) {
+      return const BecomeProfessionalScreen(onboarding: true);
+    }
     final pending = context.watch<WorkerDashboardViewModel>().pendingBookings.length;
     return Scaffold(
       backgroundColor: Colors.white,

@@ -21,7 +21,17 @@ const int maxWorkerPrice = 100000;
 /// switches to worker mode. With [editMode] a worker edits that profile.
 class BecomeProfessionalScreen extends StatefulWidget {
   final bool editMode;
-  const BecomeProfessionalScreen({super.key, this.editMode = false});
+
+  /// Shown instead of the worker app when a worker account has no
+  /// profession or price yet. There is nothing to go back to, so the back
+  /// button offers to continue as a customer instead.
+  final bool onboarding;
+
+  const BecomeProfessionalScreen({
+    super.key,
+    this.editMode = false,
+    this.onboarding = false,
+  });
 
   @override
   State<BecomeProfessionalScreen> createState() =>
@@ -146,6 +156,39 @@ class _BecomeProfessionalScreenState extends State<BecomeProfessionalScreen> {
     }
   }
 
+  Future<void> _leaveOnboarding() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Finish your work profile later?'),
+        content: const Text(
+          'Customers can only find and book you after you add your '
+          'profession and price. You can continue as a customer for now.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Stay'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Continue as Customer'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final vm = context.read<ProfileViewModel>();
+    await vm.setOnline(false);
+    final ok = await vm.switchRole('user');
+    if (!mounted) return;
+    if (ok) {
+      goHome(context, 'user');
+    } else {
+      showHnMessage(context, 'Could not switch mode', error: true);
+    }
+  }
+
   Future<void> _submit() async {
     final price = int.tryParse(_price.text.trim()) ?? 0;
     String? problem;
@@ -212,7 +255,9 @@ class _BecomeProfessionalScreenState extends State<BecomeProfessionalScreen> {
                   HnCircleButton(
                     icon: Icons.arrow_back_ios_new,
                     size: 44,
-                    onTap: () => Navigator.pop(context),
+                    onTap: widget.onboarding
+                        ? _leaveOnboarding
+                        : () => Navigator.pop(context),
                   ),
                   const Expanded(
                     child: Center(
